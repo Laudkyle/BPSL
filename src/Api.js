@@ -4,7 +4,6 @@ const api = axios.create({
   baseURL: "https://bpsl-admin-backend.onrender.com/api",
   headers: {
     "Content-Type": "application/json",
-    "ngrok-skip-browser-warning": "true",
   },
   withCredentials: false,
 });
