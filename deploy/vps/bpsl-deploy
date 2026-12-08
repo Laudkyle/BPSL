@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# BestPoint deploy script for the Hostinger VPS.
+#
+# Install once as root (see deploy/vps/SETUP.md):
+#   install -o root -g root -m 755 bpsl-deploy /usr/local/bin/bpsl-deploy
+#
+# GitHub Actions connects as the "deploy" user. That user's SSH key can only
+# run this script (forced command), and sudo only allows this script, so a
+# leaked key can deploy the latest main/master and nothing else.
+#
+# Usage: bpsl-deploy site|backend
+set -Eeuo pipefail
+
+# ---- Settings: change these if the folders on the VPS move ----------------
+SITE_REPO="/var/www/BPSL"                  # git clone of ayboakye/BPSL
+SITE_BRANCH="main"
+SITE_WEB_ROOT="/var/www/BPSL/build"        # the folder Nginx serves ("root")
+BACKEND_REPO="/var/www/BPSL_admin/BPSL-admin-backend"
+BACKEND_BRANCH="master"
+PM2_NAME="Website_backend"
+HEALTH_URL="http://127.0.0.1:5000/api/auth/me"   # answers 401 when the API is up
+LOG="/var/log/bpsl-deploy.log"
+# ---------------------------------------------------------------------------
+
+# sudo resets the environment; make sure node, npm and pm2 are found and
+# pm2 talks to root's process list (where Website_backend runs).
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PATH"
+export HOME=/root PM2_HOME=/root/.pm2
+
+# With a forced SSH command the requested target arrives in SSH_ORIGINAL_COMMAND.
+TARGET="${1:-${SSH_ORIGINAL_COMMAND:-}}"
+TARGET="${TARGET##* }"   # keep only the last word ("sudo bpsl-deploy site" -> "site")
+
+exec > >(tee -a "$LOG") 2>&1
+echo "=== $(date -Is) deploy '$TARGET' ==="
+
+# Only one deploy at a time
+exec 9>/var/lock/bpsl-deploy.lock
+flock -n 9 || { echo "Another deploy is running"; exit 1; }
+
+update_repo() {
+  local dir="$1" branch="$2"
+  cd "$dir"
+  git fetch --quiet origin "$branch"
+  PREVIOUS=$(git rev-parse HEAD)
+  # Discard any manual edits on the server so it matches GitHub exactly.
+  # .env and node_modules are untracked/ignored, so they are kept.
+  git reset --quiet --hard "origin/$branch"
+  echo "Updated $dir: ${PREVIOUS:0:7} -> $(git rev-parse --short HEAD)"
+}
+
+deploy_site() {
+  update_repo "$SITE_REPO" "$SITE_BRANCH"
+  npm ci --no-audit --no-fund
+  # Build into a temporary folder, then swap it in, so visitors never see a
+  # half-finished build. The previous build is kept as build.previous.
+  rm -rf build.next
+  BUILD_PATH=build.next CI=false npm run build
+  if [ -d "$SITE_WEB_ROOT" ]; then
+    rm -rf "${SITE_WEB_ROOT}.previous"
+    mv "$SITE_WEB_ROOT" "${SITE_WEB_ROOT}.previous"
+  fi
+  mv build.next "$SITE_WEB_ROOT"
+  echo "Site deployed. Roll back with: mv $SITE_WEB_ROOT ${SITE_WEB_ROOT}.bad && mv ${SITE_WEB_ROOT}.previous $SITE_WEB_ROOT"
+}
+
+deploy_backend() {
+  update_repo "$BACKEND_REPO" "$BACKEND_BRANCH"
+  npm ci --omit=dev --no-audit --no-fund
+  pm2 reload "$PM2_NAME" --update-env
+  # Health check: the API must answer (any non-5xx status) within 30 seconds,
+  # or the previous version is put back.
+  for _ in $(seq 1 15); do
+    code=$(curl -s -o /dev/null -w '%{http_code}' "$HEALTH_URL" || true)
+    if [ "$code" != "000" ] && [ "$code" -lt 500 ]; then
+      echo "Backend healthy"
+      pm2 save >/dev/null
+      return 0
+    fi
+    sleep 2
+  done
+  echo "Backend failed its health check, rolling back to ${PREVIOUS:0:7}"
+  git reset --quiet --hard "$PREVIOUS"
+  npm ci --omit=dev --no-audit --no-fund
+  pm2 reload "$PM2_NAME" --update-env
+  exit 1
+}
+
+case "$TARGET" in
+  site) deploy_site ;;
+  backend) deploy_backend ;;
+  *) echo "Unknown target '$TARGET'. Use: site or backend"; exit 2 ;;
+esac
+echo "=== $(date -Is) done ==="
