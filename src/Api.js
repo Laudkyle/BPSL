@@ -4,7 +4,8 @@ import axios from "axios";
 // Create/update/delete calls live in the admin app, not here.
 
 const api = axios.create({
-  baseURL: "https://bpsl-admin-backend.onrender.com/api",
+  // Same-origin: Nginx on the VPS proxies /api to the backend.
+  baseURL: "/api",
   headers: {
     "Content-Type": "application/json",
   },

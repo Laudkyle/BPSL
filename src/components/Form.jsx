@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import ReCAPTCHA from "react-google-recaptcha";
 import FileUpload from "./FileUpload";
 import { applicationMail } from "../Api";
 import { toast } from "react-toastify";
@@ -11,6 +12,13 @@ export default function ApplicationForm({ career }) {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [recaptchaToken, setRecaptchaToken] = useState(null);
+  const recaptchaRef = useRef(null);
+
+  const resetRecaptcha = () => {
+    setRecaptchaToken(null);
+    recaptchaRef.current?.reset();
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -34,6 +42,10 @@ export default function ApplicationForm({ career }) {
       toast.error("Please upload your file again");
       return;
     }
+    if (!recaptchaToken) {
+      toast.error("Please confirm that you are not a robot");
+      return;
+    }
 
     const formData = {
       name: cleanText(name, 100),
@@ -41,6 +53,7 @@ export default function ApplicationForm({ career }) {
       email: cleanText(email, 254),
       fileUrl,
       career,
+      recaptchaToken,
     };
 
     setSubmitting(true);
@@ -55,8 +68,12 @@ export default function ApplicationForm({ career }) {
       setFile(null);
       setFileUrl("");
     } catch (error) {
-      toast.error("Something went wrong, please try again.");
+      toast.error(
+        error.response?.data?.message || "Something went wrong, please try again."
+      );
     } finally {
+      // reCAPTCHA tokens can only be used once
+      resetRecaptcha();
       setSubmitting(false);
     }
   };
@@ -111,6 +128,14 @@ export default function ApplicationForm({ career }) {
         </div>
 
         <FileUpload file={file} setFile={setFile} setFileUrl={setFileUrl} />
+
+        <ReCAPTCHA
+          ref={recaptchaRef}
+          sitekey={process.env.REACT_APP_RECAPTCHA_SITE_KEY}
+          onChange={setRecaptchaToken}
+          onExpired={() => setRecaptchaToken(null)}
+          onErrored={() => setRecaptchaToken(null)}
+        />
 
         <div>
           <button
