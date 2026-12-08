@@ -11,7 +11,7 @@ const api = axios.create({
   withCredentials: false,
   timeout: 20000,
 });
-
+//test commit
 // ===================== Products =====================
 export const getProducts = () => api.get("/products");
 export const getFeaturedProducts = () => api.get("/products/featured");
