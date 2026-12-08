@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import wire from "../images/footer vectors/wire.png";
 import { getReports } from "../Api"; // Make sure this import path is correct
+import { safeUrl } from "../utils/security";
 
 function Reports() {
   const [showFileModal, setShowFileModal] = useState(false);
@@ -73,7 +74,7 @@ function Reports() {
 
   // Function to get appropriate viewer URL
   const getViewerUrl = (fileUrl, viewer) => {
-    const encodedUrl = encodeURIComponent(fileUrl);
+    const encodedUrl = encodeURIComponent(safeUrl(fileUrl));
 
     switch (viewer) {
       case "google":
@@ -189,7 +190,7 @@ function Reports() {
                         View
                       </button>
                       <a
-                        href={report.link}
+                        href={safeUrl(report.link)}
                         download
                         className="ml-4 px-4 py-2 inline-block hover:bg-gradient-to-t bg-gradient-to-b from-purple to-purple-200 text-white text-sm font-medium rounded-md transition duration-300"
                       >
@@ -327,7 +328,7 @@ function Reports() {
                   </div>
                   <div className="flex gap-2">
                     <a
-                      href={currentFileUrl}
+                      href={safeUrl(currentFileUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-4 py-2 bg-purple-700 text-white rounded hover:bg-purple-800"
@@ -356,7 +357,7 @@ function Reports() {
                       <div className="flex gap-2">
                         {currentFileUrl && (
                           <a
-                            href={currentFileUrl}
+                            href={safeUrl(currentFileUrl)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="px-4 py-2 bg-purple-700 text-white rounded hover:bg-purple-800"

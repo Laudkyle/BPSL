@@ -4,12 +4,34 @@ import { CheckCircle, Loader2 } from "lucide-react";
 const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/dvadtratp/image/upload";
 const UPLOAD_PRESET = "bestpointgh";
 
+// Only accept document and image formats people use for CVs.
+const ALLOWED_TYPES = {
+  pdf: ["application/pdf"],
+  doc: ["application/msword"],
+  docx: ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+  jpg: ["image/jpeg"],
+  jpeg: ["image/jpeg"],
+  png: ["image/png"],
+};
+const ACCEPT = Object.keys(ALLOWED_TYPES).map((ext) => `.${ext}`).join(",");
+
+const isAllowedFile = (file) => {
+  const ext = file.name.split(".").pop().toLowerCase();
+  return Boolean(ALLOWED_TYPES[ext]?.includes(file.type));
+};
+
 export default function FileUpload({ file, setFile, setFileUrl }) {
   const [uploading, setUploading] = useState(false);
 
   const handleFileChange = async (e) => {
     const selectedFile = e.target.files[0];
     if (!selectedFile) return;
+
+    if (!isAllowedFile(selectedFile)) {
+      alert("Please upload a PDF, Word document, JPG or PNG file.");
+      e.target.value = "";
+      return;
+    }
 
     // ✅ Check file size (5MB max)
     const maxSizeMB = 5;
@@ -34,6 +56,9 @@ export default function FileUpload({ file, setFile, setFileUrl }) {
       if (!res.ok) throw new Error("Upload failed");
 
       const data = await res.json();
+      if (typeof data.secure_url !== "string" || !data.secure_url.startsWith("https://res.cloudinary.com/")) {
+        throw new Error("Unexpected upload response");
+      }
       setFileUrl(data.secure_url); // ✅ Send Cloudinary URL to parent
     } catch (err) {
       console.error("Cloudinary upload error:", err);
@@ -92,6 +117,7 @@ export default function FileUpload({ file, setFile, setFileUrl }) {
                 id="file-upload"
                 name="file-upload"
                 type="file"
+                accept={ACCEPT}
                 className="sr-only"
                 onChange={handleFileChange}
               />
