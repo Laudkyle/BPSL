@@ -19,6 +19,7 @@ import { Loader2 } from "lucide-react";
 import SocialBar from "../components/SocialBarHorizontal";
 import { toast } from "react-toastify";
 import ReCAPTCHA from "react-google-recaptcha";
+import { isValidEmail, isValidPhone } from "../utils/security";
 
 const ContactPage = () => {
   const [activeTab, setActiveTab] = useState("enquiry");
@@ -176,6 +177,16 @@ const ContactPage = () => {
 
     // Prevent duplicate requests
     if (isSubmitting) {
+      return;
+    }
+
+    if (!isValidEmail(formData.email)) {
+      toast.error("Please enter a valid email address.");
+      return;
+    }
+
+    if (formData.phone && !isValidPhone(formData.phone)) {
+      toast.error("Please enter a valid phone number.");
       return;
     }
 
@@ -418,6 +429,7 @@ const ContactPage = () => {
                 id="name"
                 type="text"
                 name="name"
+                maxLength={100}
                 value={formData.name}
                 onChange={handleChange}
                 className="w-full border-b bg-purple-50 border-gray-400 focus:outline-none focus:border-black text-black py-1"
@@ -442,6 +454,7 @@ const ContactPage = () => {
                   id="phone"
                   type="tel"
                   name="phone"
+                  maxLength={20}
                   value={formData.phone}
                   onChange={handleChange}
                   className="w-full border-b bg-purple-50 border-gray-400 focus:outline-none focus:border-black text-black py-1"
@@ -462,6 +475,7 @@ const ContactPage = () => {
                   id="email"
                   type="email"
                   name="email"
+                  maxLength={254}
                   value={formData.email}
                   onChange={handleChange}
                   className="w-full bg-purple-50 border-b border-gray-400 focus:outline-none focus:border-black text-black py-1"
@@ -507,6 +521,7 @@ const ContactPage = () => {
                   id="address"
                   type="text"
                   name="address"
+                  maxLength={200}
                   value={formData.address}
                   onChange={handleChange}
                   className="w-full bg-purple-50 border-b border-gray-400 focus:outline-none focus:border-black text-black py-1"
@@ -574,6 +589,7 @@ const ContactPage = () => {
                 <textarea
                   id="description"
                   name="description"
+                  maxLength={2000}
                   value={formData.description}
                   onChange={handleChange}
                   rows={4}

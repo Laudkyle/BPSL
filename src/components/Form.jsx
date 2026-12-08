@@ -1,7 +1,8 @@
 import { useState } from "react";
 import FileUpload from "./FileUpload";
 import { applicationMail } from "../Api";
-import { toast} from "react-toastify";
+import { toast } from "react-toastify";
+import { cleanText, isValidEmail, isValidPhone, safeUrl } from "../utils/security";
 
 export default function ApplicationForm({ career }) {
   const [file, setFile] = useState(null);
@@ -9,27 +10,42 @@ export default function ApplicationForm({ career }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     // Validation
-    if (!name || !phone || !email || !fileUrl) {
-      alert("Please fill all fields and upload your file");
+    if (submitting) return;
+
+    if (!name.trim() || !phone || !email || !fileUrl) {
+      toast.error("Please fill all fields and upload your file");
+      return;
+    }
+    if (!isValidEmail(email)) {
+      toast.error("Please enter a valid email address");
+      return;
+    }
+    if (!isValidPhone(phone)) {
+      toast.error("Please enter a valid phone number");
+      return;
+    }
+    if (safeUrl(fileUrl) === "#") {
+      toast.error("Please upload your file again");
       return;
     }
 
     const formData = {
-      name,
-      phone,
-      email,
+      name: cleanText(name, 100),
+      phone: cleanText(phone, 20),
+      email: cleanText(email, 254),
       fileUrl,
       career,
     };
 
+    setSubmitting(true);
     try {
-      const response = await applicationMail(formData);
-      console.log(response.data);
+      await applicationMail(formData);
       toast.success("Application submitted successfully!");
 
       // Reset form
@@ -39,8 +55,9 @@ export default function ApplicationForm({ career }) {
       setFile(null);
       setFileUrl("");
     } catch (error) {
-      console.error("Error submitting application:", error);
-      alert("Something went wrong, please try again.");
+      toast.error("Something went wrong, please try again.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -55,6 +72,8 @@ export default function ApplicationForm({ career }) {
             <input
               type="text"
               placeholder="Full name"
+              maxLength={100}
+              autoComplete="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full border border-purple-100 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-purple-200"
@@ -65,8 +84,10 @@ export default function ApplicationForm({ career }) {
               Phone number *
             </label>
             <input
-              type="text"
+              type="tel"
               placeholder="(xxx) xxxx xxx"
+              maxLength={20}
+              autoComplete="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               className="w-full border border-purple-100 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-purple-200"
@@ -81,6 +102,8 @@ export default function ApplicationForm({ career }) {
           <input
             type="email"
             placeholder="name@example.com"
+            maxLength={254}
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full border border-purple-100 rounded-md py-2 px-3 focus:outline-none focus:ring-2 focus:ring-purple-200"
@@ -92,9 +115,10 @@ export default function ApplicationForm({ career }) {
         <div>
           <button
             type="submit"
+            disabled={submitting}
             className="w-full bg-purple-100 hover:bg-purple-100 text-white font-semibold py-3 px-4 rounded-md"
           >
-            Submit Application
+            {submitting ? "Submitting..." : "Submit Application"}
           </button>
         </div>
       </form>

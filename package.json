@@ -2,42 +2,12 @@
   "name": "bpsl",
   "version": "0.1.0",
   "private": true,
-  "bin": "server.js",
-  "homepage": "",
   "dependencies": {
-    "@babel/preset-flow": "^7.25.9",
-    "@emailjs/browser": "^4.4.1",
-    "@headlessui/react": "^2.2.0",
-    "@react-pdf-viewer/core": "^3.12.0",
-    "@react-pdf-viewer/default-layout": "^3.12.0",
     "axios": "^1.7.9",
-    "bcryptjs": "^2.4.3",
-    "bootstrap": "^5.3.3",
-    "chart.js": "^4.4.7",
-    "cookie-parser": "^1.4.7",
-    "cors": "^2.8.5",
-    "cra-template": "1.2.0",
-    "date-fns": "^4.1.0",
-    "electron-is-dev": "^3.0.1",
-    "express": "^4.21.2",
-    "file-saver": "^2.0.5",
     "framer-motion": "^12.0.6",
-    "html2canvas": "^1.4.1",
-    "jsonwebtoken": "^9.0.2",
-    "jspdf": "^2.5.2",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.469.0",
-    "mod": "^0.0.0",
-    "multer": "^1.4.5-lts.1",
-    "nodemailer": "^7.0.5",
-    "pdfjs-dist": "^3.11.174",
     "react": "^18.3.1",
-    "react-bootstrap": "^2.10.6",
-    "react-chartjs-2": "^5.2.0",
-    "react-cookie-consent": "^9.0.0",
-    "react-csv": "^2.2.2",
-    "react-data-table-component": "^7.6.2",
-    "react-data-table-component-extensions": "^1.6.0",
     "react-dom": "^18.3.1",
     "react-draggable": "^4.4.6",
     "react-google-recaptcha": "^3.1.0",
@@ -45,28 +15,15 @@
     "react-icons": "^5.4.0",
     "react-intersection-observer": "^9.16.0",
     "react-leaflet": "^4.2.1",
-    "react-modal": "^3.16.3",
-    "react-pdf": "^9.2.1",
     "react-router-dom": "^7.2.0",
     "react-scripts": "^5.0.1",
-    "react-to-print": "^3.0.5",
-    "react-toastify": "^10.0.6",
-    "react-tooltip": "^5.28.0",
-    "reactstrap": "^9.2.3",
-    "recharts": "^2.15.0",
-    "sqlite3": "^5.1.7",
-    "swiper": "^11.2.6",
-    "three": "^0.175.0",
-    "typeface-inter": "^3.18.1",
-    "xlsx": "^0.18.5"
+    "react-toastify": "^10.0.6"
   },
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject",
-    "electron": "electron main.js",
-    "dist": "electron-builder"
+    "eject": "react-scripts eject"
   },
   "eslintConfig": {
     "extends": [
@@ -88,52 +45,15 @@
   },
   "devDependencies": {
     "autoprefixer": "^10.4.20",
-    "electron": "^34.2.0",
-    "electron-builder": "^25.1.8",
-    "json-server": "^1.0.0-beta.3",
-    "postcss": "^8.4.49",
+    "postcss": "^8.5.34",
     "tailwindcss": "^3.4.16"
   },
-  "build": {
-    "appId": "com.bpsl.app",
-    "productName": "bpsl",
-    "extends": null,
-    "files": [
-      "public/**/*",
-      "public/*",
-      "public/build/**/*",
-      "node_modules/**/*",
-      "public/manifest.json",
-      "public/build/static/css/**/*",
-      "public/build/static/js/**/*",
-      "public/build/static/media/**/*",
-      "public/build/static/fonts/**/*",
-      "public/build/static/js/*.map",
-      "public/build/static/css/*.map",
-      "server.js",
-      "apiRoutes.js"
-    ],
-    "extraMetadata": {
-      "main": "main.js"
-    },
-    "extraFiles": [
-      "shopdb.sqlite",
-      "server.js",
-      "apiRoutes.js"
-    ],
-    "asarUnpack": [
-      "server.js"
-    ],
-    "directories": {
-      "output": "dist-2",
-      "buildResources": "build"
-    },
-    "mac": {
-      "category": "public.app-category.utilities"
-    },
-    "win": {
-      "target": "nsis",
-      "icon": "build/icon.ico"
-    }
+  "overrides": {
+    "nth-check": "^2.1.1",
+    "postcss": "$postcss",
+    "serialize-javascript": "^7.1.5",
+    "underscore": "^1.13.8",
+    "websocket-driver": "^0.8.3",
+    "@tootallnate/once": "^2.0.1"
   }
 }

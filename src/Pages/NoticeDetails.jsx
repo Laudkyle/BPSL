@@ -4,6 +4,7 @@ import Hero from "../components/About/Hero";
 import UndoButton from "../components/UndoButton";
 import { getNotice } from "../Api";
 import { toast } from "react-toastify";
+import { safeUrl } from "../utils/security";
 
 function NoticeDetails() {
   const { id } = useParams();
@@ -45,7 +46,7 @@ function NoticeDetails() {
 
   // Function to get appropriate viewer URL
   const getViewerUrl = (fileUrl, viewer) => {
-    const encodedUrl = encodeURIComponent(fileUrl);
+    const encodedUrl = encodeURIComponent(safeUrl(fileUrl));
 
     switch (viewer) {
       case "google":
@@ -55,7 +56,7 @@ function NoticeDetails() {
       case "pdfjs":
         return `https://mozilla.github.io/pdf.js/web/viewer.html?file=${encodedUrl}`;
       case "direct":
-        return fileUrl;
+        return safeUrl(fileUrl);
       default:
         return `https://docs.google.com/gview?embedded=true&url=${encodedUrl}`;
     }
@@ -132,7 +133,7 @@ function NoticeDetails() {
               {notice.links.map((link, index) => (
                 <li key={index}>
                   <a
-                    href={link}
+                    href={safeUrl(link)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-purple-700 hover:text-purple-900 underline break-all"
@@ -154,7 +155,7 @@ function NoticeDetails() {
               View Attached Document
             </button>
             <a
-              href={notice.file_url}
+              href={safeUrl(notice.file_url)}
               target="_blank"
               rel="noopener noreferrer"
               className="px-4 py-2 bg-gray-700 text-white rounded hover:bg-gray-800"
@@ -225,7 +226,7 @@ function NoticeDetails() {
                   </div>
                   <div className="flex gap-2">
                     <a
-                      href={notice.file_url}
+                      href={safeUrl(notice.file_url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-4 py-2 bg-purple-700 text-white rounded hover:bg-purple-800"
@@ -233,7 +234,7 @@ function NoticeDetails() {
                       Open in New Tab
                     </a>
                     <a
-                      href={notice.file_url}
+                      href={safeUrl(notice.file_url)}
                       download
                       className="px-4 py-2 bg-gray-700 text-white rounded hover:bg-gray-800"
                     >
@@ -254,7 +255,7 @@ function NoticeDetails() {
                       </div>
                       <div className="flex gap-2">
                         <a
-                          href={notice.file_url}
+                          href={safeUrl(notice.file_url)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="px-4 py-2 bg-purple-700 text-white rounded hover:bg-purple-800"
@@ -262,7 +263,7 @@ function NoticeDetails() {
                           Open in New Tab
                         </a>
                         <a
-                          href={notice.file_url}
+                          href={safeUrl(notice.file_url)}
                           download
                           className="px-4 py-2 bg-gray-700 text-white rounded hover:bg-gray-800"
                         >
