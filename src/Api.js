@@ -45,6 +45,7 @@ export const getNotices = () => api.get("/notices");
 export const getNotice = (id) => api.get(`/notices/${encodeURIComponent(id)}`);
 export const mail = (data) => api.post("/mail", data);
 export const applicationMail = (data) => api.post("/submit-application", data);
+export const getCvUploadSignature = () => api.post("/uploads/cv-signature");
 
 // ===================== Customers =====================
 export const getCustomers = () => api.get("/customer-counts");

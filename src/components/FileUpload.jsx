@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { CheckCircle, Loader2 } from "lucide-react";
 
-const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/dvadtratp/image/upload";
-const UPLOAD_PRESET = "bestpointgh";
+import { getCvUploadSignature } from "../Api";
 
 // Only accept document and image formats people use for CVs.
 const ALLOWED_TYPES = {
@@ -44,11 +43,17 @@ export default function FileUpload({ file, setFile, setFileUrl }) {
     setUploading(true);
 
     try {
+      // Ask our API for a short-lived signed upload (the old open preset is closed)
+      const { data: sig } = await getCvUploadSignature();
       const formData = new FormData();
       formData.append("file", selectedFile);
-      formData.append("upload_preset", UPLOAD_PRESET);
+      formData.append("api_key", sig.apiKey);
+      formData.append("signature", sig.signature);
+      Object.entries(sig.params).forEach(([key, value]) =>
+        formData.append(key, value)
+      );
 
-      const res = await fetch(CLOUDINARY_URL, {
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloudName}/auto/upload`, {
         method: "POST",
         body: formData,
       });
